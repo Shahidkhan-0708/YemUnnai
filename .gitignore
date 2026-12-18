@@ -44,3 +44,9 @@ supabase/.temp/
 acs_cafe_images/
 mits_hub_images/
 skillSystem/
+
+# local agent/tooling state
+.claude/
+.claude-design/
+.agent-skills/
+!.env.example

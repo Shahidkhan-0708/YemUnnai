@@ -1,4 +1,6 @@
-# YEMEMUNNAI — Hyperlocal Campus Food Discovery
+# YEMUNNAI — Hyperlocal Campus Food Discovery
+
+**Live:** [yemunnai.me](https://yemunnai.me) — campus food discovery and ordering for MITS, 10+ shops, live orders over Supabase Realtime.
 
 React 19 + Vite + Tailwind 4 frontend with a **Supabase backend** (Postgres, Auth, Realtime, Storage).
 
@@ -46,32 +48,3 @@ Key behaviors:
 - **Consumer** — no account: likes/dislikes/reviews/orders are keyed by an anonymous `anon:<uuid>` in localStorage; orders INSERT-only via RLS.
 - **Vendor** — signs in (Supabase Auth); RLS scopes orders/items strictly to their own shop; order feed updates in realtime; photo uploads go to Storage under `<user-id>/`.
 - **Counters** (`likes_count` etc.) are maintained by `SECURITY DEFINER` triggers, so the grid never needs joins.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
