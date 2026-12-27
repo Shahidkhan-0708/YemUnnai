@@ -44,3 +44,12 @@ supabase/.temp/
 acs_cafe_images/
 mits_hub_images/
 skillSystem/
+
+# Local assistant/tooling folders (not app code)
+.agent-skills/
+.claude/
+.claude-design/
+
+# Local secrets / generated PINs (never commit)
+supabase/vendor-pins.local
+supabase/.env.server.local

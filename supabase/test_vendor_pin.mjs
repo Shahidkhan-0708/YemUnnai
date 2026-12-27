@@ -7,29 +7,59 @@ const outletId = 'a0000000-0000-4000-8000-000000000009';
 const settings = { url: 'https://backend.example', serviceKey: 'server-secret' };
 const request = body => new Request(`${settings.url}/login`, { method: 'POST', body: JSON.stringify(body) });
 const deniedFetch = () => { throw new Error('Validation must run before any backend request'); };
-assert.equal((await handlePinLogin(new Request(settings.url), settings, deniedFetch)).status, 405);
-assert.equal((await handlePinLogin(new Request(settings.url, { method: 'OPTIONS' }), settings, deniedFetch)).status, 204);
+// Server-Timing: durations only, never PIN/outlet/secret, on every reply.
+const timingPattern = /^(parse;dur=\d+\.\d, )?(rpc;dur=\d+\.\d, )?total;dur=\d+\.\d$/;
+const assertTiming = (response, { parse = false, rpc = false } = {}) => {
+  const header = response.headers.get('Server-Timing');
+  assert.match(header ?? '', timingPattern);
+  assert.equal(header.includes('parse;'), parse, header);
+  assert.equal(header.includes('rpc;'), rpc, header);
+  assert.ok(!header.includes('0123') && !header.includes(outletId) && !header.includes(settings.serviceKey), header);
+  assert.equal(response.headers.get('Access-Control-Expose-Headers'), 'Server-Timing');
+};
+const methodDenied = await handlePinLogin(new Request(settings.url), settings, deniedFetch);
+assert.equal(methodDenied.status, 405);
+assertTiming(methodDenied);
+const preflight = await handlePinLogin(new Request(settings.url, { method: 'OPTIONS' }), settings, deniedFetch);
+assert.equal(preflight.status, 204);
+assertTiming(preflight);
 for (const pin of ['', '123', '12345', 'abcd', 1234, null]) {
   assert.equal((await handlePinLogin(request({ outletId, pin }), settings, deniedFetch)).status, 400);
 }
 assert.equal((await handlePinLogin(request({ outletId: 'invalid', pin: '0123' }), settings, deniedFetch)).status, 400);
-assert.equal((await handlePinLogin(new Request(settings.url, { method: 'POST', body: '{' }), settings, deniedFetch)).status, 400);
+const malformed = await handlePinLogin(new Request(settings.url, { method: 'POST', body: '{' }), settings, deniedFetch);
+assert.equal(malformed.status, 400);
+assertTiming(malformed, { parse: true });
 assert.equal((await handlePinLogin(new Request(settings.url, { method: 'POST', body: 'x'.repeat(1025) }), settings, deniedFetch)).status, 413);
 let calls = 0;
 const valid = await handlePinLogin(request({ outletId, pin: '0123' }), settings, async (url, options) => {
   calls++;
   assert.equal(options.headers.apikey, settings.serviceKey);
   if (url.endsWith('/verify_vendor_pin')) {
-    assert.deepEqual(JSON.parse(options.body), { p_outlet_id: outletId, p_pin: '0123' });
+    assert.deepEqual(JSON.parse(options.body), { p_outlet_id: outletId, p_pin: '0123', p_ip_hash: null });
     return Response.json({ ok: true, email: 'cafe@example.com', userId: 'owner-id' });
   }
   assert.deepEqual(JSON.parse(options.body), { type: 'magiclink', email: 'cafe@example.com' });
   return Response.json({ id: 'owner-id', hashed_token: 'one-use-token', email: 'cafe@example.com' });
 });
 assert.equal(valid.status, 200);
+assertTiming(valid, { parse: true, rpc: true });
 assert.deepEqual(await valid.json(), { token_hash: 'one-use-token' });
 assert.equal(valid.headers.get('Cache-Control'), 'no-store');
 assert.equal(calls, 2);
+// Source IP reaches the RPC only as a SHA-256 hash, never raw.
+const forwarded = await handlePinLogin(new Request(`${settings.url}/login`, {
+  method: 'POST', headers: { 'x-forwarded-for': '203.0.113.7, 198.51.100.2' },
+  body: JSON.stringify({ outletId, pin: '0123' }),
+}), settings, async (url, options) => {
+  assert.ok(url.endsWith('/verify_vendor_pin'));
+  const sent = JSON.parse(options.body);
+  assert.match(sent.p_ip_hash, /^[0-9a-f]{64}$/);
+  assert.ok(!JSON.stringify(sent).includes('203.0.113.7'));
+  return Response.json({ ok: false, retrySeconds: 900 });
+});
+assert.equal(forwarded.status, 429);
+assertTiming(forwarded, { parse: true, rpc: true });
 for (const [result, status] of [[{ ok: false }, 401], [{ ok: false, retrySeconds: 120 }, 429]]) {
   const response = await handlePinLogin(request({ outletId, pin: '0123' }), settings, async url => {
     assert.ok(url.endsWith('/verify_vendor_pin'));
@@ -44,8 +74,10 @@ const mismatch = await handlePinLogin(request({ outletId, pin: '0123' }), settin
   : { id: 'wrong-owner', hashed_token: 'must-not-escape' }));
 assert.equal(mismatch.status, 503);
 assert.equal((await mismatch.json()).token_hash, undefined);
-assert.equal((await handlePinLogin(request({ outletId, pin: '0123' }), settings, async () => { throw new Error('offline'); })).status, 503);
-console.log('PASS: handler validation, leading zeros, single-use token, ownership check, lockout response, and connection failure.');
+const offline = await handlePinLogin(request({ outletId, pin: '0123' }), settings, async () => { throw new Error('offline'); });
+assert.equal(offline.status, 503);
+assertTiming(offline, { parse: true, rpc: true });
+console.log('PASS: handler validation, leading zeros, single-use token, ownership check, lockout response, connection failure, and Server-Timing header.');
 
 if (process.argv.includes('--live')) {
   const url = process.env.SUPABASE_URL;
@@ -86,7 +118,7 @@ if (process.argv.includes('--live')) {
     assert.equal(zeroPin.data?.ok, true, 'Leading-zero PIN must work in the database.');
     const attempts = await Promise.all(Array.from({ length: 7 }, () => admin.rpc('verify_vendor_pin', { p_outlet_id: outletId, p_pin: '9999' })));
     assert.ok(attempts.every(result => !result.error && result.data.ok === false));
-    assert.equal(attempts.filter(result => result.data.retrySeconds > 0).length, 3, 'Concurrent failures must lock after exactly five attempts.');
+    assert.ok(attempts.every(result => result.data.retrySeconds > 0), 'Every concurrent failure must get backoff or lockout, never a free guess.');
     const locked = await admin.rpc('verify_vendor_pin', { p_outlet_id: outletId, p_pin: '0123' });
     assert.ok(locked.data.retrySeconds > 0, 'Even a correct PIN must obey lockout.');
     console.log('PASS: database leading zeros and atomic lockout under concurrent attempts.');
