@@ -7,6 +7,8 @@ export function onRequest(context) {
   const catalog = createCatalogHandler({
     url: context.env.VITE_SUPABASE_URL,
     key: context.env.VITE_SUPABASE_ANON_KEY,
+    redisUrl: context.env.UPSTASH_REDIS_REST_URL,
+    redisToken: context.env.UPSTASH_REDIS_REST_TOKEN,
   });
   return catalog(context.request);
 }
