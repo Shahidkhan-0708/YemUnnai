@@ -3,7 +3,7 @@ import { Bookmark, ChevronRight, UserRound } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { BuyerTab } from './BuyerTabBar';
 import { buyerSupabase } from '../lib/supabase';
-import { buyerEmailRetryAt, pendingCheckout, PickupError, requestBuyerEmail } from '../lib/pickup';
+import { buyerEmailRetryAt, pendingCheckout, PickupError, requestBuyerEmail, signInWithGoogle } from '../lib/pickup';
 import { pickupErrorText, useLanguage } from '../lib/language';
 
 export function BuyerProfileScreen({ onNavigate }: { onNavigate: (tab: BuyerTab) => void }) {
@@ -38,7 +38,7 @@ export function BuyerProfileScreen({ onNavigate }: { onNavigate: (tab: BuyerTab)
     }).catch(() => { if (active) setLoading(false); });
     return () => { active = false; mounted.current = false; subscription?.data.subscription.unsubscribe(); };
   }, []);
-  const verified = !!user && !user.is_anonymous && !!user.email_confirmed_at;
+  const verified = !!user && !user.is_anonymous && (!!user.email_confirmed_at || user.app_metadata?.provider === 'google');
   let unresolved = false;
   try { unresolved = !!pendingCheckout(); } catch { unresolved = true; }
   const submit = async () => {
@@ -81,6 +81,7 @@ export function BuyerProfileScreen({ onNavigate }: { onNavigate: (tab: BuyerTab)
         <label htmlFor="profile-account-action">{t('Account action', 'ఖాతా చర్య')}</label><select id="profile-account-action" value={existing ? 'login' : 'link'} disabled={busy} onChange={event => { setExisting(event.target.value === 'login'); setNotice(''); setError(''); }}><option value="link">{verified ? t('Update account email', 'ఖాతా ఇమెయిల్ మార్చండి') : t('Create account or keep this account', 'కొత్త ఖాతా లేదా ఈ ఖాతాను కొనసాగించండి')}</option><option value="login">{t('Sign in to an existing account', 'పాత ఖాతాలో ప్రవేశించండి')}</option></select>
         <button type="submit" disabled={busy || unresolved || !buyerSupabase || loading || retrySeconds > 0}>{busy ? t('Sending…', 'పంపుతున్నాం…') : retrySeconds > 0 ? `${t('Resend in', 'మళ్లీ పంపండి')} ${retrySeconds}s` : t('Send email link', 'ఇమెయిల్ లింక్ పంపండి')}</button>
       </form>
+      {!verified && <button type="button" disabled={busy || unresolved || !buyerSupabase || loading} onClick={() => { setBusy(true); setError(''); signInWithGoogle().catch(cause => { setError(cause instanceof PickupError && cause.code === 'resolve_attempt_first' ? t('Check My orders to resolve your checkout before changing accounts.', 'ఖాతాను మార్చే ముందు నా ఆర్డర్లలో మీ చెక్అవుట్ పూర్తి చేయండి.') : t('Google sign-in is not available right now. Please try the email link.', 'Google ప్రవేశం ఇప్పుడు అందుబాటులో లేదు. ఇమెయిల్ లింక్ ప్రయత్నించండి.')); setBusy(false); }); }}>{t('Continue with Google', 'Google తో కొనసాగించండి')}</button>}
       {notice && <p role="status">{notice}</p>}{error && <p id="profile-email-error" role="alert" className="pickup-error">{error}</p>}
       {errorCode === 'email_account_not_found' && <button type="button" className="profile-create-account" onClick={() => { setExisting(false); setError(''); setErrorCode(''); }}>{t('Create account or keep this account', 'కొత్త ఖాతా సృష్టించండి')}</button>}
     </details>

@@ -69,8 +69,8 @@ export const HomeDiscoveryScreen: React.FC<HomeDiscoveryScreenProps> = ({
         return item.inStock && !isShopOffline && (item.price ?? 0) > 0;
       })
       .sort((a, b) => {
-        const scoreA = (a.rating ?? 4.2) * 10 + (a.likes ?? 0);
-        const scoreB = (b.rating ?? 4.2) * 10 + (b.likes ?? 0);
+        const scoreA = (a.rating ?? 0) * 10 + (a.likes ?? 0);
+        const scoreB = (b.rating ?? 0) * 10 + (b.likes ?? 0);
         return scoreB - scoreA;
       })
       .slice(0, 10);
@@ -128,12 +128,12 @@ export const HomeDiscoveryScreen: React.FC<HomeDiscoveryScreenProps> = ({
     if (selectedCategory === 'snacks') return 'Campus Snacks & Samosas';
     if (selectedCategory === 'coolers') return 'Juices & Shakes';
     if (selectedCategory === 'bakery') return 'Puffs & Bakery Bites';
-    return 'Most Loved on Campus';
+    return 'Campus picks';
   }, [selectedCategory]);
 
   const categorySubtitle = useMemo(() => {
     if (selectedCategory !== 'all') return `Top picks for ${categoryTitle.toLowerCase()} across campus`;
-    return 'Highest rated & most frequently ordered dishes';
+    return 'Dishes from campus shops, live prices';
   }, [selectedCategory, categoryTitle]);
 
   // Global search results across all vendors if searching from homepage

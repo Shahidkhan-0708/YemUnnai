@@ -120,6 +120,18 @@ export async function fetchBuyerOrders() {
   return (await pickupRequest({ action: 'list' })).orders ?? [];
 }
 export async function cancelBuyerOrder(orderId: string) { await pickupRequest({ action: 'cancel', orderId }); notifyOrders(); }
+export async function signInWithGoogle() {
+  if (pendingCheckout()) throw new PickupError('resolve_attempt_first');
+  if (!buyerSupabase) throw new PickupError('unavailable');
+  const redirectTo = window.location.origin;
+  const { data } = await buyerSupabase.auth.getSession();
+  // Keep a guest's orders/saved items: link Google to the anonymous user
+  // (manual linking must be enabled in Supabase Auth settings).
+  const result = data.session?.user.is_anonymous
+    ? await buyerSupabase.auth.linkIdentity({ provider: 'google', options: { redirectTo } })
+    : await buyerSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+  if (result.error) throw new PickupError('google_unavailable');
+}
 let emailRequestActive = false;
 let emailRetryAt = 0;
 export function buyerEmailRetryAt() { return emailRetryAt; }
