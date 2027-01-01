@@ -85,10 +85,10 @@ export const CanteenSwipeSlider: React.FC<CanteenSwipeSliderProps> = ({
                   <h3 className="text-sm font-black text-gray-950 truncate max-w-[70%]">
                     {spot.name}
                   </h3>
-                  <div className="flex items-center gap-0.5 text-xs font-black text-orange-500">
+                  {spot.rating > 0 && <div className="flex items-center gap-0.5 text-xs font-black text-orange-500">
                     <span>★</span>
                     <span>{spot.rating.toFixed(1)}</span>
-                  </div>
+                  </div>}
                 </div>
                 
                 <p className="text-2xs text-gray-400 font-semibold mt-0.5 truncate">

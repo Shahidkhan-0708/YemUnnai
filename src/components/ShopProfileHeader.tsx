@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, MapPin, Clock, Star } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock } from 'lucide-react';
 import type { ShopEntry } from '../lib/types';
 
 export interface ShopProfileHeaderProps {
@@ -51,10 +51,7 @@ export const ShopProfileHeader: React.FC<ShopProfileHeaderProps> = ({
             <span className="text-[10px] uppercase font-black tracking-widest text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-md border border-orange-100/60">
               {tag}
             </span>
-            <div className="flex items-center gap-1 bg-green-600 text-white font-black text-xs px-2.5 py-0.5 rounded-lg shadow-2xs">
-              <Star size={11} className="fill-white" />
-              <span>4.4</span>
-            </div>
+
           </div>
 
           <div className="flex items-center gap-1.5 text-xs text-gray-600 font-semibold mt-2.5">
@@ -71,10 +68,10 @@ export const ShopProfileHeader: React.FC<ShopProfileHeaderProps> = ({
           <div className="flex items-center gap-3 mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-500 font-medium">
             <span className="flex items-center gap-1">
               <Clock size={12} className="text-gray-400" />
-              <span>Avg prep: <strong>5-10 mins</strong></span>
+              <span>Prep time confirmed by the shop</span>
             </span>
             <span>•</span>
-            <span className="text-emerald-700 font-semibold">Pay-on-Pickup Verified</span>
+            <span className="text-emerald-700 font-semibold">Pay at counter</span>
           </div>
         </div>
       </div>

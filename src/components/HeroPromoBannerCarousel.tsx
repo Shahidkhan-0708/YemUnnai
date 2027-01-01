@@ -13,50 +13,10 @@ export interface PromoDeal {
 }
 
 export const PROMO_DEALS: PromoDeal[] = [
-  {
-    id: 'deal-1',
-    badge: 'MITS CANTEEN EXCLUSIVE',
-    title: 'FLAT 20% OFF',
-    subtitle: 'On hot Masala Dosas, Idlis & Filter...',
-    code: 'CAMPUS20',
-    shopName: 'MITS Canteen',
-    bgGradient: 'from-orange-500 to-amber-600',
-    emoji: '🍲',
-    imageUrl: '/images/item_masala_dosa.png',
-  },
-  {
-    id: 'deal-2',
-    badge: 'STUDENT SNACK COMBO',
-    title: 'CHAI & SAMOSA',
-    subtitle: 'Fresh ginger chai with crispy...',
-    code: 'HAPPYTEA',
-    shopName: 'Happy Tea',
-    bgGradient: 'from-teal-600 to-emerald-700',
-    emoji: '☕',
-    imageUrl: '/images/item_samosa_chicken.jpg',
-  },
-  {
-    id: 'deal-3',
-    badge: 'BEST STUDENT VALUE',
-    title: 'UNLIMITED MEALS ₹60',
-    subtitle: 'Steaming Andhra rice, hot sambar, ghee...',
-    code: 'THALI60',
-    shopName: 'Mallikarjuna Mess',
-    bgGradient: 'from-purple-600 to-indigo-700',
-    emoji: '🍱',
-    imageUrl: '/images/item_meals.png',
-  },
-  {
-    id: 'deal-4',
-    badge: 'AFTERNOON REFRESH',
-    title: 'COOLERS & SHAKES ₹40',
-    subtitle: 'Chilled watermelon mojito & thick fruit shakes',
-    code: 'CHILLOUT',
-    shopName: 'ACS Cafe',
-    bgGradient: 'from-sky-600 to-blue-700',
-    emoji: '🍹',
-    imageUrl: '/images/item_juice.jpg',
-  },
+  { id: 'spot-1', badge: 'CAMPUS SPOT', title: 'MITS Canteen', subtitle: 'See the live menu and prices', code: '', shopName: 'MITS Canteen', bgGradient: 'from-orange-500 to-amber-600', emoji: '🍲', imageUrl: '/images/item_masala_dosa.png' },
+  { id: 'spot-2', badge: 'CAMPUS SPOT', title: 'Happy Tea', subtitle: 'See the live menu and prices', code: '', shopName: 'Happy Tea', bgGradient: 'from-teal-600 to-emerald-700', emoji: '☕', imageUrl: '/images/item_samosa_chicken.jpg' },
+  { id: 'spot-3', badge: 'CAMPUS SPOT', title: 'Mallikarjuna Mess', subtitle: 'See the live menu and prices', code: '', shopName: 'Mallikarjuna Mess', bgGradient: 'from-purple-600 to-indigo-700', emoji: '🍱', imageUrl: '/images/item_meals.png' },
+  { id: 'spot-4', badge: 'CAMPUS SPOT', title: 'Chai Victoria', subtitle: 'See the live menu and prices', code: '', shopName: 'Chai Victoria', bgGradient: 'from-sky-600 to-blue-700', emoji: '🍹', imageUrl: '/images/item_juice.jpg' },
 ];
 
 interface HeroPromoBannerCarouselProps {
@@ -137,14 +97,11 @@ export const HeroPromoBannerCarousel: React.FC<HeroPromoBannerCarouselProps> = (
               </div>
               
               <div className="flex items-center gap-2 mt-auto">
-                <span className="text-[9px] font-mono font-semibold tracking-wider text-white bg-black/15 border border-white/20 px-2 py-1 rounded-md">
-                  CODE: {promo.code}
-                </span>
                 <button 
                   type="button"
                   className="bg-white text-gray-950 text-[10px] font-black px-3 py-1 rounded-md shadow-xs active:scale-95 transition-transform flex items-center gap-0.5 cursor-pointer"
                 >
-                  Claim <span>→</span>
+                  View menu <span>→</span>
                 </button>
               </div>
             </div>

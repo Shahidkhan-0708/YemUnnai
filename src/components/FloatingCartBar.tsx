@@ -20,6 +20,7 @@ export const FloatingCartBar: React.FC = () => {
   const [confirmedToken, setConfirmedToken] = useState<string | number | undefined>(undefined);
   const [placedOrderId, setPlacedOrderId] = useState<string | undefined>(undefined);
   const [arrivalTime, setArrivalTime] = useState('5 mins');
+  const [orderError, setOrderError] = useState('');
 
   // Listen for open-cart-drawer event from BuyerTabBar
   useEffect(() => {
@@ -53,6 +54,7 @@ export const FloatingCartBar: React.FC = () => {
   const handleSendOrder = async () => {
     if (itemsList.length === 0 || isCheckingOut) return;
     setIsCheckingOut(true);
+    setOrderError('');
 
     try {
       let lastPlacedOrder: any = null;
@@ -86,10 +88,8 @@ export const FloatingCartBar: React.FC = () => {
       fireOrderConfetti();
       setShowStatusTracker(true);
     } catch {
-      // Graceful fallback
-      playSuccessChime();
-      fireOrderConfetti();
-      setShowStatusTracker(true);
+      // Honest failure: never show success for an unconfirmed order.
+      setOrderError(t('Order could not be confirmed. Check My orders before trying again.', 'ఆర్డర్ నిర్ధారించలేకపోయాం. మళ్లీ ప్రయత్నించే ముందు నా ఆర్డర్లు చూడండి.'));
     } finally {
       setIsCheckingOut(false);
     }
@@ -234,62 +234,6 @@ export const FloatingCartBar: React.FC = () => {
                         {t('Browse Menu', 'మెనూ చూడండి')}
                       </button>
                     </div>
-
-                    {/* 3. CONTEXTUAL ACCENT RECOMMENDATION INJECTION RAIL (The missing layer) */}
-                    <div className="bg-gray-50/70 border-t border-gray-100 p-5 pb-7 flex-shrink-0">
-                      <div className="flex items-center justify-between mb-3 px-1">
-                        <h4 className="text-2xs font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <span>🔥</span>
-                          <span>{t('Popular Campus Quick Picks', 'క్యాంపస్ టాప్ ఎంపికలు')}</span>
-                        </h4>
-                        <span className="text-[10px] font-bold text-orange-500 uppercase tracking-wider">
-                          {t('Tap to Add', 'జోడించడానికి నొక్కండి')}
-                        </span>
-                      </div>
-                      
-                      <div className="flex gap-3 overflow-x-auto scrollbar-none pb-1 snap-x">
-                        {[
-                          { id: 'quick-thali', name: 'Unlimited Thali', price: '₹60', priceNum: 60, isVeg: true, vendor: 'MITS Canteen', img: '/images/item_meals.png' },
-                          { id: 'quick-chai', name: 'Ginger Chai duo', price: '₹20', priceNum: 20, isVeg: true, vendor: 'Happy Tea', img: '/images/08_ginger_tea.jpg' },
-                          { id: 'quick-dosa', name: 'Masala Dosa Special', price: '₹45', priceNum: 45, isVeg: true, vendor: 'MITS Cafe', img: '/images/item_masala_dosa.png' },
-                          { id: 'quick-samosa', name: 'Crispy Samosa (2 pcs)', price: '₹30', priceNum: 30, isVeg: true, vendor: 'MITS Canteen', img: '/images/16_veg_samosa.jpg' }
-                        ].map((pick) => (
-                          <button
-                            key={pick.id}
-                            type="button"
-                            onClick={() => {
-                              playTapSound();
-                              addItem({
-                                id: pick.id,
-                                name: pick.name,
-                                price: pick.priceNum,
-                                isVegetarian: pick.isVeg,
-                                vendorName: pick.vendor,
-                                vendorId: 'mits-canteen',
-                                isAvailable: true,
-                                imageUrl: pick.img,
-                              });
-                            }}
-                            className="w-44 bg-white border border-gray-150 hover:border-orange-300 rounded-2xl p-2.5 shadow-2xs flex-shrink-0 flex items-center gap-2.5 transition-all text-left active:scale-95 cursor-pointer snap-start group"
-                          >
-                            <div className="w-11 h-11 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100 relative">
-                              <img src={pick.img} alt={pick.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                            </div>
-                            <div className="min-w-0 flex-grow">
-                              <h5 className="text-[11px] font-black text-gray-950 truncate leading-tight group-hover:text-orange-600 transition-colors">
-                                {pick.name}
-                              </h5>
-                              <div className="flex items-center justify-between mt-1">
-                                <span className="text-[11px] font-black text-orange-600">{pick.price}</span>
-                                <span className="text-[9px] font-black uppercase bg-orange-50 text-orange-600 px-1.5 py-0.5 rounded-md border border-orange-200/60">
-                                  + ADD
-                                </span>
-                              </div>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
                   </div>
                 ) : (
                   <>
@@ -381,6 +325,7 @@ export const FloatingCartBar: React.FC = () => {
                       </div>
                     </div>
 
+                    {orderError && <p role="alert" className="px-4 pt-3 text-xs font-semibold text-red-600">{orderError}</p>}
                     {/* Single Full-Width Primary Action with Morphing Micro-State */}
                     <div className="p-4 pt-3 border-t border-gray-100 flex-shrink-0 bg-white">
                       <button 

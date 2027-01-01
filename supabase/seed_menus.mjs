@@ -203,15 +203,12 @@ async function main() {
 
   // 2. Seed each menu item: PATCH when (vendor_id, name) already exists,
   //    POST with a fixed UUID otherwise (reactions/orders stay stable).
+  // Never overwrite real likes/reviews/stock with seeded numbers.
   const fields = m => ({
-    price: m.price,
+    price: m.price > 0 ? m.price : null,
     category: m.category,
     action_type: m.action_type,
     image_url: m.image_url,
-    in_stock: true,
-    likes_count: m.liked,
-    dislikes_count: m.disliked,
-    reviews_count: m.reviews,
   });
 
   let created = 0, updated = 0;

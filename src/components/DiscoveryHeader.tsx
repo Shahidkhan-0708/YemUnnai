@@ -146,15 +146,8 @@ function getShopVendorItem(shop: NearbyShop, meta?: NearbyFoodMeta): VendorItem 
     walkingMins = Math.max(1, Math.round(shop.distance * 15));
   }
 
-  let rating = 4.4;
-  let cost = 120;
-  if (shop.name.includes('Canteen')) { rating = 4.4; cost = 100; }
-  else if (shop.name.includes('Cafe') || shop.name.includes('ACS')) { rating = 4.3; cost = 120; }
-  else if (shop.name.includes('Happy')) { rating = 4.6; cost = 90; }
-  else if (shop.name.includes('Paradise') || shop.name.includes('Biryani')) { rating = 4.5; cost = 280; }
-  else if (shop.name.includes('Pizza') || shop.name.includes('Pasta')) { rating = 4.2; cost = 220; }
-  else if (shop.name.includes('Mess') || shop.name.includes('Meals')) { rating = 4.3; cost = 140; }
-  else if (shop.name.includes('Hub')) { rating = 4.5; cost = 150; }
+  const rating = 0; // no shop-level rating source in DB; UI hides it
+  const cost = 0;
 
   return {
     id: shop.id,
@@ -214,7 +207,7 @@ export function DiscoveryHeader({
         isOpen: !v.isClosed,
         locationDetails: typeof shop.locationLandmark === 'string' ? shop.locationLandmark : 'MITS Campus, Angallu',
         rating: v.rating,
-        priceRange: meta?.priceRange || `₹${v.costForTwo} for two`,
+        priceRange: meta?.priceRange || '',
         walkingTime: `${v.durationMins} mins`,
         imageUrl: v.imageUrl,
       };
